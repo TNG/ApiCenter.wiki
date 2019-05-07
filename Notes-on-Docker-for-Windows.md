@@ -1,0 +1,59 @@
+The Docker image runs ApiCenter in the 'monoBuild' configuration, ie. the frontend resources are included in the static resources of the backend.
+
+### Windows 10
+Install Docker Desktop for Windows. Check Docker is working correctly by running Docker's sample image with:
+
+`docker run hello-world`
+
+To build a new image of ApiCenter, execute:
+
+`./gradlew :backend:dockerBuildImage`
+
+Which creates an image with a certain ID.
+
+In Docker lexicon, an image is an executable package: code + libraries + configuration, etc. A container is a running instance of an image in memory, ie. image + state.
+
+`docker images` will list all images
+
+#### Running Images Locally
+
+Create a new container with:
+
+`docker run -it <image-ID> -p 8080:8080`
+
+On Windows, as is, this port is not accessible from the host machine. Docker for Windows creates a private network for its containers, inaccessible to the host. Open a route from the host to the container network by running the following command in a Powershell prompt with Admin privileges.
+
+`route add 172.17.0.0 mask 255.255.0.0 10.0.75.2 -p`
+
+(^^HT to [this](https://www.dotnetcatch.com/2016/11/11/access-a-docker-container-from-the-docker-for-windows-host/) blog post)
+
+#### Interacting with the Registry
+
+Create an account on Docker Hub, and a repository.
+
+On the command-line of the Windows host, authenticate yourself with `docker login`.
+
+Execute `docker push <username>/<respository-name>:<tag-name>` (eg. in my case this is `catenoid/apicenter:1.0`)
+
+#### Useful Commands
+
+`docker ps` lists all running containers.
+
+`docker inspect <ID>` provides information about a specific image or container.
+
+#### Troubleshooting
+
+If this message appears when trying to build:
+
+```
+Execution failed for task ':backend:dockerBuildImage'.
+> com.bmuschko.gradle.docker.shaded.org.apache.http.conn.HttpHostConnectException: Connect to 127.0.0.1:2375 [/127.0.0.1] failed: Connection refused: connect
+```
+
+Open Docker Desktop Settings > General, and tick `Expose daemon on tcp://localhost:2375 without TLS`. (TODO configure Docker Desktop with TLS certificates)
+
+---
+
+If remote commands to Docker Hub (login, push, pull) start to fail, restart Docker Desktop.
+
+From the [FAQs](https://docs.docker.com/docker-for-windows/faqs/): "Networking is not yet fully stable across network changes and system sleep cycles. Exit and start Docker to restore connectivity."
