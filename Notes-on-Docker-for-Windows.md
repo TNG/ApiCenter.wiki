@@ -56,4 +56,20 @@ Open Docker Desktop Settings > General, and tick `Expose daemon on tcp://localho
 
 If remote commands to Docker Hub (login, push, pull) start to fail, restart Docker Desktop.
 
+For example:
+```
+$ docker login
+Authenticating with existing credentials...
+Login did not succeed, error: Error response from daemon: Get https://registry-1.docker.io/v2/: net/http: request canceled while waiting for connection (Client.Timeout exceeded while awaiting headers)
+Login with your Docker ID to push and pull images from Docker Hub. If you don't have a Docker ID, head over to https://hub.docker.com to create one.
+Username (catenoid):
+```
+
 From the [FAQs](https://docs.docker.com/docker-for-windows/faqs/): "Networking is not yet fully stable across network changes and system sleep cycles. Exit and start Docker to restore connectivity."
+
+After:
+```
+$ docker login
+Authenticating with existing credentials...
+Login Succeeded
+```
