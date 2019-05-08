@@ -7,7 +7,7 @@ Install Docker Desktop for Windows. Check Docker is working correctly by running
 
 To build a new image of ApiCenter, execute:
 
-`./gradlew :backend:dockerBuildImage`
+`./gradlew :buildDockerImage`
 
 Which creates an image with a certain ID.
 
@@ -19,13 +19,19 @@ In Docker lexicon, an image is an executable package: code + libraries + configu
 
 Create a new container with:
 
-`docker run -it <image-ID> -p 8080:8080`
+`docker run -it <image-ID> -P`
 
 On Windows, as is, this port is not accessible from the host machine. Docker for Windows creates a private network for its containers, inaccessible to the host. Open a route from the host to the container network by running the following command in a Powershell prompt with Admin privileges.
 
 `route add 172.17.0.0 mask 255.255.0.0 10.0.75.2 -p`
 
 (^^HT to [this](https://www.dotnetcatch.com/2016/11/11/access-a-docker-container-from-the-docker-for-windows-host/) blog post)
+
+Find the IP address of the container with:
+
+`docker inspect -f "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}" <container-ID>`
+
+(Most likely on the 172.17.0.0 subnet). ApiCenter should be running on this address at port 8080. This port can be reassigned with the `-p` flag in the `docker run` command.
 
 #### Interacting with the Registry
 
